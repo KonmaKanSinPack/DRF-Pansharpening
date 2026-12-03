@@ -1,0 +1,7 @@
+torch>=2.1
+numpy
+scipy
+h5py
+PyWavelets
+einops>=0.6
+timm>=0.9

@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+_upstream/
+.idea/
+.vscode/
+.env
+.env.*
+data/
+runs/
+outputs/
+weights/
+*.h5
+*.mat
+*.pth
+*.pt
+*.npz
