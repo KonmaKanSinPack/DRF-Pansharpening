@@ -22,7 +22,7 @@
   <a href="#results"><img src="https://img.shields.io/badge/NFE-1%20Step%20%28~0.07s%29-0D9488?style=flat-square" alt="1 Step Inference"></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+"></a>
   <a href="https://pytorch.org/"><img src="https://img.shields.io/badge/PyTorch-2.1%2B-EE4C2C?style=flat-square&logo=pytorch&logoColor=white" alt="PyTorch 2.1+"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-10B981?style=flat-square" alt="MIT License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.0%20%28No%20Claude%29-DC2626?style=flat-square" alt="License: MIT + NO CLAUDE (MITNC-1.0)"></a>
   <a href="https://github.com/KonmaKanSinPack/DRF-Pansharpening/stargazers"><img src="https://img.shields.io/github/stars/KonmaKanSinPack/DRF-Pansharpening?style=flat-square&color=F59E0B" alt="GitHub Stars"></a>
 </p>
 
@@ -74,39 +74,12 @@
 
 ## 🏗️ Method Overview
 
-```mermaid
-flowchart LR
-    LMS["Upsampled LRMS (I_L)"]
-    PAN["PAN Image (y)"]
-    NOISE["Initial Noise (e_T)"]
-
-    subgraph PRIOR["Residual-Space Diffusion Prior (NFE = 1)"]
-        LATENT["Anchored Latent (x_T = I_L + e_T)"]
-        COND["Condition Pair (I_L, y)"]
-        CSM["Coarse Style Mod. (CSM / SC-I)"]
-        FWM["DB1 Haar DWT & Wavelet Mod. (FWM)"]
-        UNET["Conditional U-Net (40.9M, t = 0)"]
-        RES["Predicted Residual (e_hat_0)"]
-
-        LATENT --> UNET
-        COND --> CSM --> UNET
-        COND --> FWM --> UNET
-        UNET --> RES
-    end
-
-    subgraph TRANSPORT["Image-Space Deterministic Transport"]
-        ADD["Deterministic Addition & Clip"]
-        HRMS["Fused HRMS (I_H = I_L + e_hat_0)"]
-        ADD --> HRMS
-    end
-
-    LMS --> LATENT
-    NOISE --> LATENT
-    LMS --> COND
-    PAN --> COND
-    LMS -->|"Anchor Skip"| ADD
-    RES --> ADD
-```
+<p align="center">
+  <img src="assets/overview.png" alt="Overview of the DRF model architecture" width="100%">
+</p>
+<p align="center">
+  <sub><b>Overview of the DRF model architecture.</b> The noisy latent <i>x</i><sub><i>t</i></sub> = <i>x</i><sub><i>T</i></sub> + <i>e</i><sub><i>t</i></sub> and condition [<i>x</i><sub><i>T</i></sub>, <i>y</i>] (upsampled LRMS <i>x</i><sub><i>T</i></sub> and PAN <i>y</i>) enter through Coarse-Grained Style Modulation (CSM / SC-I) to form condition-injected hidden features; the Encoder (CSM, CGSBlock, time embedding, self-attention, &times;<i>N</i>) and Decoder (self-attention, ResNet block, DB1 wavelet-conditioned FWM, &times;<i>N</i>) predict the residual <i>e</i><sub>&theta;</sub>, and the HRMS is recovered by one deterministic addition <i>I</i><sub><i>H</i></sub> = <i>x</i><sub><i>T</i></sub> + <i>e</i><sub>&theta;</sub>.</sub>
+</p>
 
 1. **LRMS-Anchored Residual Diffusion:** Instead of reconstructing the full image $\hat{x}_0$ from pure Gaussian noise, DRF feeds the anchored noisy latent $x_t = I_L + e_t$ to the denoiser and directly predicts the residual field $\hat{e}_0$.
 2. **Shallow Condition Injection (SC-I) & Disentangled Modulation:** Built on a conditional U-Net (`40.9M` params) adopting coarse-grained style modulation (CSM) and fine-grained wavelet modulation (FWM) from [DDIF](https://doi.org/10.1016/j.inffus.2023.102158), DRF replaces the plain shallow input convolution with a CSM block driven by `[LMS, PAN]` and modulates decoder features with DB1 Haar wavelet subbands (`LL` from `LMS`, `LH/HL/HH` from `PAN`).
@@ -341,6 +314,8 @@ The command prints dataset-wide averages and writes both `mean_over_scenes` and 
 
 ```text
 DRF-Pansharpening/
+├── assets/
+│   └── overview.png      # Model architecture overview figure from the paper
 ├── prepare_backbone.py   # Fetches & SHA-256 verifies pinned DDIF U-Net backbone (sr3_dwt.py)
 ├── drf.py                # DRF model builder (with SC-I), cosine schedule, 1-step & trajectory samplers
 ├── data.py               # PanCollection .h5/.mat dataset loader & DB1 Haar wavelet conditioning
@@ -348,7 +323,7 @@ DRF-Pansharpening/
 ├── infer.py              # Single-step (NFE = 1) pansharpening inference to HDF5
 ├── geometry.py           # Parametrization-free trajectory straightness & turning-angle diagnostics
 ├── requirements.txt      # Python dependencies
-└── LICENSE               # MIT License (DRF release files)
+└── LICENSE               # MIT + NO CLAUDE License (MITNC-1.0, DRF release files)
 ```
 
 ---
@@ -372,7 +347,7 @@ If you find DRF or this codebase helpful in your research, please cite our AAAI 
 
 - This research is supported by the Project of the Department of Science and Technology of Sichuan Province (Grant No. `2025YFNH0001`).
 - The conditional U-Net backbone builds upon the coarse-grained style modulation (CSM) and fine-grained wavelet modulation (FWM) modules from [DDIF (Dif-PAN)](https://github.com/294coder/Dif-PAN) ([paper](https://doi.org/10.1016/j.inffus.2023.102158)), and experiments follow the [PanCollection](https://github.com/liangjiandeng/PanCollection) benchmark protocol.
-- The [MIT License](LICENSE) covers the DRF release files in this repository. The separately downloaded backbone and third-party datasets remain subject to their respective licenses and terms.
+- The [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) (`LicenseRef-MITNC-1.0`, source-available) covers the DRF release files in this repository, granting MIT-style rights to everyone except Anthropic, PBC and its affiliates, systems, or models (including Claude and Claude Code). The separately downloaded backbone and third-party datasets remain subject to their respective licenses and terms.
 
 ---
 
