@@ -58,7 +58,7 @@
 
 ## 📣 News
 
-- **`[2026.12]`** 🎉 **DRF** has been accepted to **AAAI 2027 (Main Technical Track)**!
+- **`[2026.12]`** 🎉 **DRF** has been accepted to **AAAI 2027 Oral(Main Technical Track)**!
 - **`[2026.12]`** 🚀 Official PyTorch implementation released, including sensor-specific training (`train.py`), one-step inference (`infer.py`), and trajectory geometry diagnostics (`geometry.py`).
 
 ## ✨ Highlights
